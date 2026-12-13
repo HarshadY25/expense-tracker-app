@@ -2,7 +2,7 @@
 
 A free iPhone app (installable web app) for logging bank payments, receipts and transfers across banks and projects, with one-tap Push to Sheet into the Google Sheet tracker.
 
-- Works offline. Entries are stored on the phone.
+- Date and Mode are required on every entry. Works offline. Entries are stored on the phone.
 - Push to Sheet appends new entries to the tracker tab, columns A to K (Date, Bank, Mode, Amount, Type, From / To, Purpose / Transaction Note, Property / Business, Reference / UTR, Remarks, Running Balance).
 - A transfer between two banks becomes a Debit row and a Credit row.
 - Settings: edit banks and projects, manage people, export CSV, backup and restore.

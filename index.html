@@ -240,9 +240,9 @@ function drawAdd(){
   <label class="f">Project</label>${chips(projList,'proj',F.proj)}
   <label class="f" for="pur">Purpose</label><input class="inp" id="pur" placeholder="e.g. Steel labour" value="${esc(F.pur)}" list="purl">
   <datalist id="purl">${[...new Set(S.entries.map(e=>e.pur).filter(Boolean))].slice(0,50).map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
-  <details ${F.mode||F.ref||F.rem||F.date!==today()?'open':''}><summary>Date, mode and more (optional)</summary>
-  <label class="f" for="dt">Date</label><input class="inp" type="date" id="dt" value="${esc(F.date)}">
+  <label class="f" for="dt">Date</label><input class="inp" type="date" id="dt" value="${esc(F.date)}" required>
   <label class="f">Mode</label>${chips(S.modes,'mode',F.mode)}
+  <details ${F.ref||F.rem?'open':''}><summary>Reference and remarks (optional)</summary>
   <label class="f" for="ref">Reference / UTR</label><input class="inp" id="ref" value="${esc(F.ref)}">
   <label class="f" for="rem">Remarks</label><input class="inp" id="rem" value="${esc(F.rem)}">
   </details>
@@ -256,7 +256,7 @@ function pickPerson(n){
 }
 function readForm(){
   const v=id=>$('#'+id)?.value??'';
-  F.amt=v('amt').replace(/[^\d.]/g,'');F.pur=v('pur');F.date=v('dt')||F.date;F.ref=v('ref');F.rem=v('rem');
+  F.amt=v('amt').replace(/[^\d.]/g,'');F.pur=v('pur');F.date=v('dt');F.ref=v('ref');F.rem=v('rem');
   if(F.t!=='T')F.who=v('who');
 }
 const closeAdd=()=>$('#addS').classList.remove('open');
@@ -265,7 +265,7 @@ $('#addP').addEventListener('click',ev=>{
   if(b.id==='close'){closeAdd();return}
   readForm();
   if(b.dataset.t){F.t=b.dataset.t;if(F.t==='T'&&(!F.to||F.to===F.bank))F.to=S.banks.find(x=>x!==F.bank)||'';drawAdd();return}
-  if(b.dataset.k){const k=b.dataset.k;F[k]=(k==='mode'&&F[k]===b.dataset.val)?'':b.dataset.val;if(k==='bank'&&F.to===F.bank)F.to='';drawAdd();return}
+  if(b.dataset.k){const k=b.dataset.k;F[k]=b.dataset.val;if(k==='bank'&&F.to===F.bank)F.to='';drawAdd();return}
   if(b.dataset.pick){pickPerson(b.dataset.pick);return}
   if(b.id==='del'){
     if(b.dataset.sure){S.entries=S.entries.filter(e=>e.id!==F.id);save();closeAdd();render();toast(F.s?'Deleted here. Remove the sheet row too.':'Entry deleted');return}
@@ -274,9 +274,11 @@ $('#addP').addEventListener('click',ev=>{
     const amt=+F.amt;
     if(!(amt>0)){toast('Enter an amount');$('#amt').focus();return}
     if(F.t==='T'&&!F.to){toast('Pick where the money went');return}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(F.date||'')){toast('Pick a date');$('#dt').focus();return}
+    if(!F.mode){toast('Pick a mode (UPI, IMPS…)');$('#dt').scrollIntoView({block:'center'});return}
     const who=norm(F.who||'');
     if(F.t!=='T'&&!who){toast('Add who it was');$('#who').focus();return}
-    const e={id:F.id||uid(),at:F.at||Date.now(),t:F.t,date:F.date||today(),bank:F.bank,to:F.t==='T'?F.to:'',mode:F.mode||'',amt,who:F.t==='T'?'':who,pur:norm(F.pur||''),proj:F.proj,ref:norm(F.ref||''),rem:norm(F.rem||''),s:F.id?F.s:0};
+    const e={id:F.id||uid(),at:F.at||Date.now(),t:F.t,date:F.date,bank:F.bank,to:F.t==='T'?F.to:'',mode:F.mode||'',amt,who:F.t==='T'?'':who,pur:norm(F.pur||''),proj:F.proj,ref:norm(F.ref||''),rem:norm(F.rem||''),s:F.id?F.s:0};
     if(e.t!=='T'){
       const ex=S.people.find(p=>p.n.toLowerCase()===who.toLowerCase());
       if(ex){e.who=ex.n;Object.assign(ex,{p:e.proj,u:e.pur,b:e.bank,m:e.mode})}else S.people.push({n:who,p:e.proj,u:e.pur,b:e.bank,m:e.mode});
