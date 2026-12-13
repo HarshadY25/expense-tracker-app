@@ -31,10 +31,11 @@ function doPost(e) {
       if (rows.length) {
         const start = lastDataRow(sh) + 1;
         sh.getRange(start, 1, rows.length, 11).setValues(rows);
-        sh.getRange(start, 1, rows.length, 1).setNumberFormat('dd/mm/yyyy');
         // Keep the sheet in date order (onEdit sorting does not run for script-added rows).
         const last = lastDataRow(sh);
         if (last > 2) sh.getRange(2, 1, last - 1, 11).sort({column: 1, ascending: true});
+        // Same date look as the rest of the sheet, e.g. 08-Dec-2026.
+        if (last > 1) sh.getRange(2, 1, last - 1, 1).setNumberFormat('dd-mmm-yyyy');
       }
       props.setProperty('pushedIds', JSON.stringify(seen.slice(-5000)));
       return out({ok: true, added: rows.length, ids: ids});
