@@ -1,6 +1,7 @@
 /**
  * Expenses app -> Google Sheet bridge.
- * Paste this into Extensions > Apps Script of your tracker sheet.
+ * In your tracker sheet: Extensions > Apps Script > + (Add a file) > Script, name it Expenses, paste this.
+ * It can sit next to an existing Code.gs (e.g. an onEdit sort); no function names clash.
  * Change SECRET below to any password-like text, and type the same text into the app's Settings.
  */
 const SECRET = 'change-me-to-something-long';
@@ -31,6 +32,9 @@ function doPost(e) {
         const start = lastDataRow(sh) + 1;
         sh.getRange(start, 1, rows.length, 11).setValues(rows);
         sh.getRange(start, 1, rows.length, 1).setNumberFormat('dd/mm/yyyy');
+        // Keep the sheet in date order (onEdit sorting does not run for script-added rows).
+        const last = lastDataRow(sh);
+        if (last > 2) sh.getRange(2, 1, last - 1, 11).sort({column: 1, ascending: true});
       }
       props.setProperty('pushedIds', JSON.stringify(seen.slice(-5000)));
       return out({ok: true, added: rows.length, ids: ids});

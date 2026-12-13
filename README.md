@@ -11,7 +11,7 @@ A free iPhone app (installable web app) for logging bank payments, receipts and 
 
 ### 1. Connect your Google Sheet
 1. Open the tracker sheet on a computer. Go to **Extensions > Apps Script**.
-2. Delete what is in `Code.gs` and paste the contents of [`apps-script/Code.gs`](apps-script/Code.gs).
+2. Click **+** next to Files, choose **Script**, name it `Expenses`, and paste the contents of [`apps-script/Code.gs`](apps-script/Code.gs).
 3. Change `SECRET` at the top to any long password-like text. Save.
 4. Click **Deploy > New deployment**. Type: **Web app**. Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and allow access when Google asks.
 5. Copy the **Web app URL** (ends in `/exec`).
