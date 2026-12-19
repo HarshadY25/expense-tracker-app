@@ -21,11 +21,12 @@ function doPost(e) {
       const props = PropertiesService.getScriptProperties();
       const seen = JSON.parse(props.getProperty('pushedIds') || '[]');
       const seenSet = new Set(seen);
+      const tz = sh.getParent().getSpreadsheetTimeZone();
       const rows = [], ids = [];
       (body.entries || []).forEach(en => {
         ids.push(en.id);                 // already-pushed ids are acknowledged, not re-added
         if (seenSet.has(en.id)) return;
-        en.rows.forEach(r => rows.push(toCells(r)));
+        en.rows.forEach(r => rows.push(toCells(r, tz)));
         seen.push(en.id); seenSet.add(en.id);
       });
       if (rows.length) {
@@ -47,6 +48,21 @@ function doPost(e) {
   }
 }
 
+// Adds an "Expenses" menu to the sheet with a one-time fix for dates pushed a day early.
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Expenses')
+    .addItem('Add 1 day to selected dates', 'addOneDayToSelection')
+    .addToUi();
+}
+
+function addOneDayToSelection() {
+  const range = SpreadsheetApp.getActiveRange();
+  const vals = range.getValues().map(row => row.map(v =>
+    v instanceof Date ? new Date(v.getTime() + 24 * 60 * 60 * 1000) : v));
+  range.setValues(vals);
+  SpreadsheetApp.getActive().toast('Moved ' + vals.flat().filter(v => v instanceof Date).length + ' dates forward by 1 day.');
+}
+
 function doGet() {
   return out({ok: true, note: 'Expenses bridge is running. The app talks to it with POST.'});
 }
@@ -64,10 +80,11 @@ function lastDataRow(sh) {
   return 1;
 }
 
-function toCells(r) {
-  const [y, m, d] = String(r[0]).split('-').map(Number);
+// Midnight of the entry's date in the SHEET's time zone, so the sheet shows the same day.
+// (A plain new Date(y, m, d) uses the script's time zone and can land a day early.)
+function toCells(r, tz) {
   const cells = r.slice(0, 11);
-  cells[0] = new Date(y, m - 1, d);
+  cells[0] = Utilities.parseDate(String(r[0]), tz, 'yyyy-MM-dd');
   cells[3] = Number(cells[3]);
   while (cells.length < 11) cells.push('');
   return cells;
